@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Vouchers</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- PRINT STYLE FIX -->
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #printSection, #printSection * {
+                visibility: visible;
+            }
+
+            #printSection {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="card shadow p-4">
+
+        <h2 class="text-center text-primary">
+            Generated Vouchers
+        </h2>
+
+        <hr>
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-dark">
+
+                <tr>
+                    <th>ID</th>
+                    <th>Code</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>QR Code</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for voucher in vouchers %}
+
+                <tr>
+
+                    <td>{{ voucher.id }}</td>
+
+                    <td><strong>{{ voucher.code }}</strong></td>
+
+                    <td>{{ voucher.duration }}</td>
+
+                    <td>
+                        <span class="badge bg-success">
+                            {{ voucher.status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <img src="data:image/png;base64,{{ voucher.qr }}"
+                             width="80"
+                             height="80">
+                    </td>
+
+                    <td>
+
+                        <button class="btn btn-dark btn-sm"
+                            onclick="printVoucher('{{ voucher.code }}','{{ voucher.duration }}','{{ voucher.qr }}')">
+
+                            Print
+
+                        </button>
+
+                        <a href="/delete/{{ voucher.id }}"
+                           class="btn btn-danger btn-sm">
+
+                           Delete
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <a href="/dashboard" class="btn btn-secondary">
+            Back Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+<!-- PRINT SECTION -->
+<div id="printSection"></div>
+
+<!-- PRINT SCRIPT -->
+<script>
+
+function printVoucher(code, duration, qr) {
+
+    const printSection = document.getElementById("printSection");
+
+    printSection.innerHTML = `
+        <div style="text-align:center;font-family:Arial;padding:30px;">
+
+            <h2>WiFi Voucher</h2>
+
+            <hr>
+
+            <p><b>Code:</b> ${code}</p>
+
+            <p><b>Duration:</b> ${duration}</p>
+
+            <img src="data:image/png;base64,${qr}" width="200">
+
+            <br><br>
+
+            <small>Powered by WiFi Voucher System</small>
+
+        </div>
+    `;
+
+    window.print();
+
+}
+
+</script>
+
+</body>
+</html>
